@@ -68,9 +68,10 @@ setup(
     description=DESCRIPTION,
     long_description=LONG_DESCRIPTION,
     packages=find_packages(),
+    python_requires=">=3.10, <4",
     package_data={'cfx_account': ['py.typed']},
     install_requires=[
-        "eth-account>=0.13.1",
+        "eth-account>=0.13.6,<0.15",
         "cfx-address>=1.2.0",
         "cfx-utils>=1.0.5"
     ],  # add any additional packages that
@@ -80,8 +81,12 @@ setup(
     classifiers=[
         "Development Status :: 3 - Alpha",
         "Intended Audience :: Education",
-        "Programming Language :: Python :: 2",
         "Programming Language :: Python :: 3",
+        "Programming Language :: Python :: 3.10",
+        "Programming Language :: Python :: 3.11",
+        "Programming Language :: Python :: 3.12",
+        "Programming Language :: Python :: 3.13",
+        "Programming Language :: Python :: 3.14",
         "Operating System :: MacOS :: MacOS X",
         "Operating System :: Microsoft :: Windows",
     ]
