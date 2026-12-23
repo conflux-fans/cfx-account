@@ -70,3 +70,15 @@ def test_signing_cip1559_transaction():
     acct = Account.create()
     raw_tx = acct.sign_transaction(unsigned_cip1559_transaction_dict).raw_transaction
     assert raw_tx
+
+
+def test_cip1559_transaction_requires_chain_id():
+    import pytest
+
+    acct = Account.create()
+    tx_without_chain_id = {
+        k: v for k, v in unsigned_cip1559_transaction_dict.items() if k != "chainId"
+    }
+    with pytest.raises(ValueError, match="chainId"):
+        acct.sign_transaction(tx_without_chain_id)
+

@@ -42,7 +42,6 @@ class CIP1559Transaction(TransactionImplementation):
 
     transaction_field_defaults = {
         # "type": b"0x2",
-        "chainId": 0,
         "to": b"",
         "value": 0,
         "data": b"",
