@@ -91,7 +91,7 @@ class CIP1559Transaction(TransactionImplementation):
         Hashes this DynamicFeeTransaction to prepare it for signing.
         As per the CIP-1559 specifications, the signature is a secp256k1 signature over
         ``keccak256(b'cfx' || 0x02 || rlp([nonce, maxPriorityFeePerGas,
-        maxFeePerGas, gas, to, value, data, storageLimit, epochHeight, accessList]))``
+        maxFeePerGas, gas, to, value, storageLimit, epochHeight, chainId, data, accessList]))``
         """
         return keccak(self._encode_unsigned())
 
