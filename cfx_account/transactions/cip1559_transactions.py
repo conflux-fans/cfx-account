@@ -1,7 +1,8 @@
-from typing import Any, ClassVar, Dict, Tuple
+from typing import Any, Callable, ClassVar, Dict, Tuple
 
 import rlp
 from eth_account._utils.transaction_utils import transaction_rpc_to_rlp_structure
+from eth_account._utils.validation import is_int_or_prefixed_hexstr
 from eth_rlp import HashableRLP
 from eth_utils import keccak
 from eth_utils.curried import apply_formatters_to_dict
@@ -69,8 +70,8 @@ class CIP1559Transaction(TransactionImplementation):
         {"fields": signed_fields},
     )
 
-    # Noting that the transaction validity is not checked here
     def __init__(self, transaction_dict: Dict[str, Any]):
+        assert_valid_fields(transaction_dict)
         if "type" in transaction_dict:
             transaction_dict.pop("type")
         self.__class__.ensure_no_fields_missing(transaction_dict)
@@ -183,3 +184,29 @@ class CIP1559Transaction(TransactionImplementation):
                 raise ValueError(
                     f"{field} is not a valid field: expecting fields - {expected_fields}"
                 )
+
+
+CIP1559_TRANSACTION_VALID_VALUES: Dict[str, Callable[[Any], bool]] = {
+    "type": is_int_or_prefixed_hexstr,
+    "nonce": is_int_or_prefixed_hexstr,
+    "maxPriorityFeePerGas": is_int_or_prefixed_hexstr,
+    "maxFeePerGas": is_int_or_prefixed_hexstr,
+    "gas": is_int_or_prefixed_hexstr,
+    "value": is_int_or_prefixed_hexstr,
+    "storageLimit": is_int_or_prefixed_hexstr,
+    "epochHeight": is_int_or_prefixed_hexstr,
+    "chainId": is_int_or_prefixed_hexstr,
+    "v": is_int_or_prefixed_hexstr,
+    "r": is_int_or_prefixed_hexstr,
+    "s": is_int_or_prefixed_hexstr,
+}
+
+
+def assert_valid_fields(transaction_dict: Dict[str, Any]) -> None:
+    invalid = {
+        key: transaction_dict[key]
+        for key, validator in CIP1559_TRANSACTION_VALID_VALUES.items()
+        if key in transaction_dict and not validator(transaction_dict[key])
+    }
+    if invalid:
+        raise TypeError("Transaction had invalid fields: %r" % invalid)

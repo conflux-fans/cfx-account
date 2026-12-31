@@ -2,7 +2,11 @@ from typing import Any, Dict
 
 from cfx_address import Base32Address
 from cfx_utils.types import TxDict, TxParam
-from eth_account._utils.validation import VALID_EMPTY_ADDRESSES, is_none
+from eth_account._utils.validation import (
+    VALID_EMPTY_ADDRESSES,
+    is_int_or_prefixed_hexstr,
+    is_none,
+)
 from eth_utils.conversions import to_bytes, to_int
 from eth_utils.curried import (
     apply_formatter_to_array,
@@ -97,6 +101,8 @@ def copy_ensuring_int_transaction_type(transaction_dict: TxParam) -> Dict[str, A
         else:
             return assoc(transaction_dict, "type", 2)
     cpy = transaction_dict.copy()
+    if not is_int_or_prefixed_hexstr(cpy["type"]):
+        raise TypeError("Transaction had invalid fields: %r" % {"type": cpy["type"]})
     if isinstance(cpy["type"], str):
         cpy["type"] = int(cpy["type"], 16)
     return cpy
